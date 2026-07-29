@@ -1,0 +1,34 @@
+# ---------------------------------------------------------------------------
+# Data is NOT part of this repository. Never commit the clinical reports.
+# ---------------------------------------------------------------------------
+Datasets/
+*.xlsx
+*.xls
+*.csv
+
+# Model outputs / results produced by the training and evaluation scripts
+results_nested_cv/
+results_nested_cv_sentence_report_or_fixedhp/
+checkpoints/
+error_analysis/
+*.pt
+*.bin
+*.safetensors
+
+# Figures
+*.png
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
