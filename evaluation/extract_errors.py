@@ -53,7 +53,7 @@ def collect(model: str):
                     "order_id": oid,
                     "report_error_type": err,
                     "sent_error_type": kind,
-                    "sentence_number": int(s["sentence_number"]),
+                    "sentence_number": int(s.get("sentence_number", s["orig_sent_index"])),
                     "orig_sent_index": int(s["orig_sent_index"]),
                     "y_sent_true": int(s["y_true_sent"]),
                     "y_sent_pred": int(s["y_pred_sent"]),

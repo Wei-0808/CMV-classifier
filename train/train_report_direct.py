@@ -14,16 +14,9 @@ import numpy as np
 import pandas as pd
 
 import torch
-import torch.nn.functional as F
 from transformers import AutoTokenizer, AutoModelForSequenceClassification, Trainer, TrainingArguments, set_seed, EarlyStoppingCallback
-from sklearn.model_selection import train_test_split, StratifiedKFold
-from sklearn.metrics import precision_recall_fscore_support, accuracy_score, confusion_matrix, average_precision_score, roc_auc_score, matthews_corrcoef, balanced_accuracy_score, brier_score_loss
-from datasets import Dataset
-
-import matplotlib.pyplot as plt
-import seaborn as sns
-from sklearn.metrics import confusion_matrix, precision_recall_fscore_support, accuracy_score
-from collections import Counter
+from sklearn.model_selection import StratifiedKFold
+from sklearn.metrics import precision_recall_fscore_support, accuracy_score, average_precision_score, roc_auc_score, matthews_corrcoef
 
 import os
 import gc
@@ -65,75 +58,6 @@ MODELS = {
     "BioMed-RoBERTa": "allenai/biomed_roberta_base",
     "Clinical_ModernBERT": "Simonlee711/Clinical_ModernBERT"
     }
-
-def preprocess_data(df, tokenizer, max_length=512):
-    texts = df['order_results'].tolist()
-    labels = df['y'].tolist()
-    encodings = tokenizer(texts, truncation=True, padding=True, max_length=max_length)
-    dataset = torch.utils.data.Dataset()
-    dataset.encodings = encodings
-    dataset.labels = torch.tensor(labels)
-    return dataset
-
-class CustomDataset(torch.utils.data.Dataset):
-    def __init__(self, encodings, labels):
-        self.encodings = encodings
-        self.labels = labels
-
-    def __len__(self):
-        return len(self.labels)
-
-    def __getitem__(self, idx):
-        item = {key: torch.tensor(val[idx]) for key, val in self.encodings.items()}
-        item['labels'] = torch.tensor(self.labels[idx])
-        return item
-
-def compute_metrics(eval_pred, n_boot=1000, seed=0):
-    logits, labels = eval_pred
-    if isinstance(logits, torch.Tensor):
-        logits = logits.detach().cpu().numpy()
-    if isinstance(labels, torch.Tensor):
-        labels = labels.detach().cpu().numpy()
-
-    predictions = np.argmax(logits, axis=-1)
-    probs = torch.softmax(torch.tensor(logits), dim=-1)[:, 1].numpy()
-
-    precision, recall, f1, _ = precision_recall_fscore_support(
-        labels, predictions, average='binary', zero_division=0
-    )
-    acc = accuracy_score(labels, predictions)
-    pr_auc = average_precision_score(labels, probs)
-    try:
-        roc_auc = roc_auc_score(labels, probs)
-    except ValueError:
-        roc_auc = float('nan')
-    mcc = matthews_corrcoef(labels, predictions)
-    brier = brier_score_loss(labels, probs)
-
-    results = {
-        "accuracy": acc,
-        "f1": f1,
-        "precision": precision,
-        "recall": recall,
-        "PR_AUC": pr_auc,
-        "ROC_AUC": roc_auc,
-        "MCC": mcc,
-        "brier": brier
-    }
-    return {k: (round(float(v), 6) if isinstance(v, (int, float)) else v)
-            for k, v in results.items()}
-
-def predict_on_test(texts, tokenizer, model, batch_size=8, max_length=512):
-    predictions = []
-    for i in range(0, len(texts), batch_size):
-        batch_texts = texts[i:i + batch_size]
-        encodings = tokenizer(batch_texts, truncation=True, padding=True, max_length=max_length, return_tensors="pt").to(device)
-        with torch.no_grad():
-            outputs = model(**encodings)
-        probs = torch.nn.functional.softmax(outputs.logits, dim=-1)
-        batch_predictions = torch.argmax(probs, dim=-1).cpu().tolist()
-        predictions.extend(batch_predictions)
-    return predictions
 
 def clean_text(text, return_mapping=False):
     """
@@ -267,24 +191,6 @@ def clean_text(text, return_mapping=False):
 ## CMV Histopathology Reports
 """
 
-df_1 = pd.read_excel(os.path.join(DATA_DIR, "CMV-reports.xlsx"))
-print(df_1.shape)
-
-df_1.rename(columns={'Adjudication ': 'y'}, inplace=True)
-df_1['y'] = df_1['y'].map({'Positive': 1, 'Negative': 0, 'Unknown': 0})
-df_1['clean_text'] = df_1['order_results'].apply(clean_text)
-df_1.head()
-
-# df_2 = pd.read_excel(os.path.join(DATA_DIR, "CMV-reports.xlsx"), sheet_name="CMV not mentioned")  # optional 2nd sheet
-# print(df_2.shape)
-# df_2.head()
-
-# df_2.rename(columns={'Adjudication ': 'y'}, inplace=True)
-# df_2['y'] = df_2['y'].map({'Positive': 1, 'Negative': 0, 'Unknown': 0})
-# df_2['clean_text'] = df_2['order_results'].apply(clean_text)
-
-df_1.iloc[1]
-
 """# Fine-tuned Classifier
 
 ## Based on CMV Reports
@@ -313,26 +219,12 @@ Outputs (default):
     <model>_outer<k>_errors_low_conf_top200_FULLROW.csv
 """
 
-import os
-import gc
-import time
 import json
-import numpy as np
-import pandas as pd
-import torch
 
 from tqdm import tqdm
-from itertools import product
 
 from sklearn.model_selection import StratifiedKFold, StratifiedShuffleSplit
 from sklearn.utils.class_weight import compute_class_weight
-from sklearn.metrics import (
-    accuracy_score,
-    precision_recall_fscore_support,
-    roc_auc_score,
-    average_precision_score,
-    matthews_corrcoef,
-)
 
 from transformers import (
     AutoTokenizer,

@@ -1,7 +1,6 @@
 # Core deep-learning stack
 torch>=1.12
 transformers>=4.41,<5     # training scripts use the `eval_strategy` arg (added in 4.41)
-datasets>=2.0
 
 # Scientific / ML
 numpy>=1.21          # np.random.default_rng is required
@@ -10,9 +9,8 @@ scikit-learn>=1.0
 pandas>=1.3
 openpyxl>=3.0        # reading the .xlsx data files
 
-# Plotting (training + ROC figure)
+# Plotting (ROC figure)
 matplotlib>=3.4
-seaborn>=0.11
 
 # Misc
 tqdm>=4.60
