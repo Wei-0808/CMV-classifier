@@ -106,7 +106,9 @@ pip install -r requirements.txt
 ```
 
 A CUDA-capable GPU is strongly recommended for the training scripts. The
-evaluation scripts are CPU-only.
+evaluation scripts are CPU-only. The training scripts require
+`transformers >= 4.41` (they use the `eval_strategy` argument), which is pinned
+in `requirements.txt`.
 
 ## Data
 
@@ -128,6 +130,17 @@ The data files are **not** in this repository. Place them in a folder (default:
 | `order_id` | Report id this sentence belongs to (links to the report file) |
 | `order_results` | Sentence text |
 | `CMV Positive` | Sentence-level label, `1` = positive |
+
+**Required columns.** `order_id` must be present and **unique** in both files — it
+is the key that links each sentence to its report and that the evaluation scripts
+group on (a duplicate `order_id` would silently misroute sentences). The
+`extract_errors.py` analysis script additionally expects a `sentence_number`
+column in the sentence file.
+
+> **Outputs contain PHI.** The per-fold prediction/error CSVs written under
+> `results_*/error_analysis/` embed the **full raw report text** of every row
+> (kept for error analysis). They are excluded by `.gitignore` — never commit or
+> share them.
 
 **Dataset statistics.** The corpus used in the study contains 279 CMV-mentioned
 histopathology reports (52 positive, 227 negative after grouping 3 "unknown"

@@ -1,6 +1,6 @@
 # Core deep-learning stack
 torch>=1.12
-transformers>=4.30,<5
+transformers>=4.41,<5     # training scripts use the `eval_strategy` arg (added in 4.41)
 datasets>=2.0
 
 # Scientific / ML
