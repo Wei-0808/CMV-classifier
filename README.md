@@ -30,10 +30,17 @@ training it on task-specific labelled examples, so its learned representations
 are further adjusted to the target objective. We fine-tune the same four
 encoders under two paradigms:
 
-| Paradigm | What it does | Training script | Output folder |
-|---|---|---|---|
-| **Direct** (report-level) | Each report is treated as a single input and the model is trained to predict the report-level label directly. | `train/train_report_direct.py` | `results_nested_cv/` |
-| **2-step** (sentence-level) | The model is first trained for **sentence-level** CMV classification. Sentence predictions are then aggregated to the report level with an **OR rule**: a report is positive if **any** sentence is predicted positive, otherwise negative (report-level score = max-pooled sentence probability). | `train/train_sentence_2step.py` | `results_nested_cv_sentence_report_or_fixedhp/` |
+| Paradigm | Description |
+|---|---|
+| **Direct** (report-level) | Each report is treated as a single input and the model is trained to predict the report-level label directly. |
+| **2-step** (sentence-level) | The model is first trained for **sentence-level** CMV classification. Sentence predictions are then aggregated to the report level with an **OR rule**: a report is positive if **any** sentence is predicted positive, otherwise negative (report-level score = max-pooled sentence probability). |
+
+Each paradigm has one training script and writes to its own results folder:
+
+```text
+Direct  →  train/train_report_direct.py    →  results_nested_cv/
+2-step  →  train/train_sentence_2step.py   →  results_nested_cv_sentence_report_or_fixedhp/
+```
 
 Both paradigms are evaluated at the **report level** on the same 279 reports
 (52 positive, 227 negative), so their metrics are directly comparable. Only the
