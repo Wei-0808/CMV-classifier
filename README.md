@@ -195,18 +195,35 @@ The fine-tuning rows (Direct and 2-step) are reproduced by
 `evaluation/report_level_ci.py`. The baseline and prompt-based LLM rows are shown
 for context; their code is not part of this repository.
 
-| Strategy | Model | TP | FP | FN | TN | Prec. [95% CI] | Rec. [95% CI] | F1 [95% CI] |
-|---|---|---|---|---|---|---|---|---|
-| Baseline | MetaMapLite | 39 | 67 | 13 | 160 | 0.37 [0.31, 0.43] | 0.75 [0.64, 0.87] | 0.49 [0.42, 0.57] |
-| Direct | BioMed-RoBERTa | 39 | 35 | 13 | 192 | 0.53 [0.45, 0.62] | 0.75 [0.64, 0.87] | 0.62 [0.53, 0.70] |
-| Direct | Clinical_ModernBERT | 35 | 15 | 17 | 212 | 0.70 [0.59, 0.82] | 0.67 [0.54, 0.81] | 0.69 [0.58, 0.78] |
-| Direct | ClinicalBERT | 37 | 35 | 15 | 192 | 0.51 [0.43, 0.61] | 0.71 [0.58, 0.83] | 0.60 [0.51, 0.69] |
-| Direct | BioClinicalBERT | 38 | 54 | 14 | 173 | 0.41 [0.35, 0.49] | 0.73 [0.62, 0.85] | 0.53 [0.45, 0.61] |
-| 2-step | BioMed-RoBERTa | 51 | 14 | 1 | 213 | 0.78 [0.70, 0.88] | 0.98 [0.94, 1.00] | 0.87 [0.81, 0.93] |
-| 2-step | Clinical_ModernBERT | 52 | 11 | 0 | 216 | 0.83 [0.74, 0.91] | 1.00 [1.00, 1.00] | 0.90 [0.85, 0.95] |
-| 2-step | ClinicalBERT | 50 | 9 | 2 | 218 | 0.85 [0.77, 0.91] | 0.96 [0.90, 1.00] | 0.90 [0.85, 0.95] |
-| 2-step | BioClinicalBERT | 51 | 7 | 1 | 220 | 0.88 [0.80, 0.96] | 0.98 [0.94, 1.00] | 0.93 [0.88, 0.97] |
-| Prompt-based LLM | OpenBioLLM-8B | 49 | 9 | 3 | 218 | 0.85 [0.77, 0.93] | 0.94 [0.87, 1.00] | 0.89 [0.83, 0.94] |
+**Baseline**
+
+| Model | TP | FP | FN | TN | Prec. [95% CI] | Rec. [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|---|---|
+| MetaMapLite | 39 | 67 | 13 | 160 | 0.37 [0.31, 0.43] | 0.75 [0.64, 0.87] | 0.49 [0.42, 0.57] |
+
+**Fine-tuning (Direct)**
+
+| Model | TP | FP | FN | TN | Prec. [95% CI] | Rec. [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|---|---|
+| BioMed-RoBERTa | 39 | 35 | 13 | 192 | 0.53 [0.45, 0.62] | 0.75 [0.64, 0.87] | 0.62 [0.53, 0.70] |
+| Clinical_ModernBERT | 35 | 15 | 17 | 212 | 0.70 [0.59, 0.82] | 0.67 [0.54, 0.81] | 0.69 [0.58, 0.78] |
+| ClinicalBERT | 37 | 35 | 15 | 192 | 0.51 [0.43, 0.61] | 0.71 [0.58, 0.83] | 0.60 [0.51, 0.69] |
+| BioClinicalBERT | 38 | 54 | 14 | 173 | 0.41 [0.35, 0.49] | 0.73 [0.62, 0.85] | 0.53 [0.45, 0.61] |
+
+**Fine-tuning (2-step)**
+
+| Model | TP | FP | FN | TN | Prec. [95% CI] | Rec. [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|---|---|
+| BioMed-RoBERTa | 51 | 14 | 1 | 213 | 0.78 [0.70, 0.88] | 0.98 [0.94, 1.00] | 0.87 [0.81, 0.93] |
+| Clinical_ModernBERT | 52 | 11 | 0 | 216 | 0.83 [0.74, 0.91] | 1.00 [1.00, 1.00] | 0.90 [0.85, 0.95] |
+| ClinicalBERT | 50 | 9 | 2 | 218 | 0.85 [0.77, 0.91] | 0.96 [0.90, 1.00] | 0.90 [0.85, 0.95] |
+| BioClinicalBERT | 51 | 7 | 1 | 220 | 0.88 [0.80, 0.96] | 0.98 [0.94, 1.00] | 0.93 [0.88, 0.97] |
+
+**Prompt-based LLM**
+
+| Model | TP | FP | FN | TN | Prec. [95% CI] | Rec. [95% CI] | F1 [95% CI] |
+|---|---|---|---|---|---|---|---|
+| OpenBioLLM-8B | 49 | 9 | 3 | 218 | 0.85 [0.77, 0.93] | 0.94 [0.87, 1.00] | 0.89 [0.83, 0.94] |
 
 The rule-based baseline is not robust (low precision, 13 false negatives). Direct
 fine-tuning improves over the baseline but remains moderate. The **2-step**
